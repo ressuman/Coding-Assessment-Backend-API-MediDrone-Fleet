@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// ---------------------------------------------------------
+// MediDrone Fleet API - Prisma Schema
+// Author: Richard Essuman
+// ---------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+// --------------------- ENUMS -----------------------------
+
+enum DroneModel {
+  Lightweight
+  Middleweight
+  Cruiserweight
+  Heavyweight
+}
+
+enum DroneState {
+  IDLE
+  LOADING
+  LOADED
+  DELIVERING
+  DELIVERED
+  RETURNING
+}
+
+
+// --------------------- MODELS ----------------------------
+
+// Represents each drone in the fleet
+model Drone {
+  id              String         @id @default(uuid())
+  serialNumber    String         @unique @default(cuid()) @db.VarChar(100)
+  model           DroneModel
+
+  // Weight limit in grams (max 500g) - using Decimal for precision (e.g., 499.5g)
+  // Professional standard: measure to 1 decimal place
+  weightLimit     Decimal        @db.Decimal(5, 1) // e.g., 500.0, 250.5
+
+  // Battery capacity as percentage - Int is industry standard for batteries
+  // Range: 0-100 (validated in application layer)
+  batteryCapacity Int            @default(100)
+
+  state           DroneState     @default(IDLE)
+
+  // Relationships
+  medications     Medication[]
+
+  // Timestamps
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?      // Soft delete for audit trail
+
+  // Indexes for querying available drones (battery >= 25%, state = LOADING/IDLE)
+  @@index([state, batteryCapacity])
+  @@index([serialNumber])
+  @@index([deletedAt]) // For filtering out soft-deleted records
+
+  @@map("drones")
+}
+
+// Represents medications carried by drones
+model Medication {
+  id        String    @id @default(uuid())
+
+  // Name validation: letters, numbers, -, _ only (regex in app layer)
+  name      String    @db.VarChar(255)
+
+  // Weight in grams - using Decimal for pharmaceutical precision (e.g., 50.5g, 127.25g)
+  // Professional standard: measure to 2 decimal places
+  weight    Decimal   @db.Decimal(7, 2) // Max 99999.99g (up to 100kg with precision)
+
+  // Code validation: uppercase letters, numbers, _ only (regex in app layer)
+  code      String    @unique @db.VarChar(100)
+
+  // Image URL or base64 string - REQUIRED
+  image     String    @db.Text
+
+  // Relationships - medication loaded onto a drone
+  droneId   String?
+  drone     Drone?    @relation(fields: [droneId], references: [id], onDelete: SetNull)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete for regulatory compliance
+
+  // Indexes
+  @@index([code])
+  @@index([droneId])
+  @@index([deletedAt]) // For filtering out soft-deleted records
+
+  @@map("medications")
+}
+
+// ===================================================================
+// VALIDATION NOTES (Must be implemented in application code):
+// ===================================================================
+//
+// DRONE VALIDATIONS:
+// 1. weightLimit: Must be > 0 AND <= 500.0 grams
+// 2. batteryCapacity: Must be >= 0 AND <= 100 (percentage)
+// 3. serialNumber: Auto-generated CUID, guaranteed unique
+//
+// MEDICATION VALIDATIONS:
+// 1. name: Must match regex /^[A-Za-z0-9_-]+$/
+// 2. weight: Must be > 0 (positive grams)
+// 3. code: Must match regex /^[A-Z0-9_]+$/ (uppercase only)
+// 4. image: Required field (URL or base64 string)
+//
+// OPERATIONAL RULES (Business Logic):
+// 1. Drone can only be loaded if:
+//    - batteryCapacity >= 25%
+//    - state === 'LOADING'
+//    - Sum of medication weights <= drone.weightLimit
+// 2. After loading: state changes to 'LOADED'
+// 3. Loaded drones can transition to 'DELIVERING'
+//
+// SOFT DELETE IMPLEMENTATION:
+// - Never physically delete records
+// - Set deletedAt timestamp when "deleting"
+// - Filter queries: where: { deletedAt: null }
+// - Provides audit trail and data recovery capability
+// ===================================================================
