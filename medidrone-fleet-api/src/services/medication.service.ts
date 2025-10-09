@@ -7,12 +7,26 @@ import {
   RegisterMedicationInput,
   UpdateMedicationInput,
 } from "../models/medication.model.js";
+import { CloudinaryService } from "./cloudinary.service.js";
 
 export class MedicationService {
   /**
    * Register a new medication
    */
-  static async registerMedication(data: RegisterMedicationInput) {
+  static async registerMedication(
+    data: RegisterMedicationInput,
+    imageBuffer?: Buffer
+  ) {
+    let imageUrl = data.image;
+
+    // If file uploaded, upload to Cloudinary
+    if (imageBuffer) {
+      imageUrl = await CloudinaryService.uploadImage(
+        imageBuffer,
+        "backend-api-medidrone-fleet/medication-images"
+      );
+    }
+
     const medication = await prisma.medication.create({
       data: {
         name: data.name,
@@ -73,8 +87,34 @@ export class MedicationService {
    */
   static async updateMedication(
     medicationId: string,
-    data: UpdateMedicationInput
+    data: UpdateMedicationInput,
+    imageBuffer?: Buffer
   ) {
+    let imageUrl = data.image;
+
+    // If new image file uploaded, handle upload + cleanup
+    if (imageBuffer) {
+      // Fetch existing medication (only when needed)
+      const existingMedication = await prisma.medication.findUnique({
+        where: { id: medicationId },
+        select: { image: true },
+      });
+
+      // Upload new image to Cloudinary
+      imageUrl = await CloudinaryService.uploadImage(
+        imageBuffer,
+        "backend-api-medidrone-fleet/medication-images"
+      );
+
+      // Delete old Cloudinary image (if applicable)
+      if (
+        existingMedication?.image &&
+        CloudinaryService.isCloudinaryUrl(existingMedication.image)
+      ) {
+        await CloudinaryService.deleteImage(existingMedication.image);
+      }
+    }
+
     const medication = await prisma.medication.update({
       where: {
         id: medicationId,
@@ -83,7 +123,8 @@ export class MedicationService {
       data: {
         ...(data.name && { name: data.name }),
         ...(data.weight !== undefined && { weight: data.weight }),
-        ...(data.image && { image: data.image }),
+        // ...(data.image && { image: data.image }),
+        ...(imageUrl && { image: imageUrl }),
       },
       include: {
         drone: {
@@ -288,16 +329,33 @@ export class MedicationService {
    * Soft delete a medication
    */
   static async deleteMedication(medicationId: string) {
-    const medication = await prisma.medication.update({
-      where: {
-        id: medicationId,
-      },
+    // Fetch medication once to access its image
+    const medication = await prisma.medication.findUnique({
+      where: { id: medicationId },
+      select: { image: true },
+    });
+
+    if (!medication) {
+      throw new Error("Medication not found");
+    }
+
+    // Soft delete medication
+    const deletedMedication = await prisma.medication.update({
+      where: { id: medicationId },
       data: {
         deletedAt: new Date(),
       },
     });
 
-    return medication;
+    // Delete image from Cloudinary if applicable
+    if (
+      medication.image &&
+      CloudinaryService.isCloudinaryUrl(medication.image)
+    ) {
+      await CloudinaryService.deleteImage(medication.image);
+    }
+
+    return deletedMedication;
   }
 
   /**

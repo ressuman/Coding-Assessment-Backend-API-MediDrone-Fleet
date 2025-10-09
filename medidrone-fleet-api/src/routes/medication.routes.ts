@@ -2,6 +2,7 @@
 
 import { Router } from "express";
 import { MedicationController } from "../controllers/medication.controller.js";
+import { upload } from "../middlewares/upload.middleware.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
 import {
   assignMedicationToDroneSchema,
@@ -31,9 +32,11 @@ router.get(
  * @route POST /api/medications
  * @desc Register a new medication
  * @access Public
+ * @upload  Single image file (field name: "image")
  */
 router.post(
   "/",
+  upload.single("image"),
   validateRequest(registerMedicationSchema),
   MedicationController.registerMedication
 );
@@ -65,9 +68,11 @@ router.get(
  * @route PUT /api/medications/:medicationId
  * @desc Update medication details
  * @access Public
+ * @upload  Single image file (field name: "image") - optional
  */
 router.put(
   "/:medicationId",
+  upload.single("image"),
   validateRequest(updateMedicationSchema),
   MedicationController.updateMedication
 );

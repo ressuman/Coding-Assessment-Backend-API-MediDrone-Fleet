@@ -18,7 +18,20 @@ export class MedicationController {
   static readonly registerMedication = asyncHandler(
     async (req: Request, res: Response) => {
       const data: RegisterMedicationInput = req.body;
-      const medication = await MedicationService.registerMedication(data);
+      const imageBuffer = req.file?.buffer;
+
+      // Ensure at least one image source (file upload or URL/base64 in body)
+      if (!imageBuffer && !data.image) {
+        return ApiResponse.badRequest(
+          res,
+          "Image is required — please upload a file or provide a URL/base64 string."
+        );
+      }
+
+      const medication = await MedicationService.registerMedication(
+        data,
+        imageBuffer
+      );
       return ApiResponse.created(
         res,
         "Medication registered successfully",
@@ -80,6 +93,9 @@ export class MedicationController {
       const { medicationId } = req.params;
       const data: UpdateMedicationInput = req.body;
 
+      // Get uploaded file buffer from multer
+      const imageBuffer = req.file?.buffer;
+
       // Check if medication exists
       const exists = await MedicationService.exists(medicationId);
       if (!exists) {
@@ -88,7 +104,8 @@ export class MedicationController {
 
       const medication = await MedicationService.updateMedication(
         medicationId,
-        data
+        data,
+        imageBuffer
       );
       return ApiResponse.success(
         res,
