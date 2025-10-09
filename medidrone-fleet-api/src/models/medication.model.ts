@@ -22,12 +22,18 @@ export const registerMedicationSchema = z.object({
         "Name can only contain letters, numbers, hyphens, and underscores"
       ),
     weight: z
-      .number({ required_error: "Weight is required" })
-      .positive("Weight must be positive")
-      .max(99999.99, "Weight cannot exceed 99999.99 grams")
-      .refine((val) => Number(val.toFixed(2)) === val, {
-        message: "Weight can have at most 2 decimal places",
-      }),
+      .string({ required_error: "Weight is required" })
+      .or(z.number({ required_error: "Weight is required" }))
+      .transform((val) => (typeof val === "string" ? parseFloat(val) : val))
+      .pipe(
+        z
+          .number({ required_error: "Weight is required" })
+          .positive("Weight must be positive")
+          .max(99999.99, "Weight cannot exceed 99999.99 grams")
+          .refine((val) => Number(val.toFixed(2)) === val, {
+            message: "Weight can have at most 2 decimal places",
+          })
+      ),
     code: z
       .string({ required_error: "Medication code is required" })
       .min(1, "Code is required")
@@ -72,12 +78,18 @@ export const updateMedicationSchema = z.object({
       )
       .optional(),
     weight: z
-      .number()
-      .positive("Weight must be positive")
-      .max(99999.99, "Weight cannot exceed 99999.99 grams")
-      .refine((val) => Number(val.toFixed(2)) === val, {
-        message: "Weight can have at most 2 decimal places",
-      })
+      .string()
+      .or(z.number())
+      .transform((val) => (typeof val === "string" ? parseFloat(val) : val))
+      .pipe(
+        z
+          .number()
+          .positive("Weight must be positive")
+          .max(99999.99, "Weight cannot exceed 99999.99 grams")
+          .refine((val) => Number(val.toFixed(2)) === val, {
+            message: "Weight can have at most 2 decimal places",
+          })
+      )
       .optional(),
     image: z
       .string()
