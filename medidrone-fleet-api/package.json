@@ -49,11 +49,11 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
-    "build": "tsc && prisma generate",
-    "db:seed": "tsx prisma/seed.ts",
+    "build": "npm run prisma:generate && tsc && npm run prisma:migrate:deploy",
     "dev": "tsx watch src/index.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:push": "prisma db push",
     "prisma:reset": "prisma migrate reset",
     "prisma:seed": "tsx prisma/seed.ts",
@@ -61,7 +61,7 @@
     "start": "node dist/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "test:connection": "tsx src/config/db.test-connection.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy && npm run build"
+    "vercel-build": "npm run build"
   },
   "type": "module",
   "version": "1.0.0"

@@ -15,7 +15,7 @@ export const createServer = (): Application => {
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   app.use(cors());
   app.use(helmet());
-  app.use(morgan("dev"));
+  app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
   // CORS - Allow all origins in development
   app.use((req, res, next) => {

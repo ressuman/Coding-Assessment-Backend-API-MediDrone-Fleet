@@ -1,22 +1,18 @@
 {
-  "buildCommand": "npm run build && prisma generate",
+  "build": {
+    "env": {
+      "NODE_ENV": "production"
+    }
+  },
   "builds": [
     {
       "src": "dist/index.js",
       "use": "@vercel/node"
-    },
-    {
-      "src": "src/**/*",
-      "use": "@vercel/static"
     }
   ],
-  "env": {
-    "NODE_ENV": "production"
-  },
-  "installCommand": "npm install --legacy-peer-deps",
   "routes": [
     {
-      "dest": "dist/index.js",
+      "dest": "/dist/index.js",
       "src": "/(.*)"
     }
   ],
