@@ -8,7 +8,7 @@
     "cloudinary": "^1.41.3",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^5.1.0",
+    "express": "^4.21.2",
     "express-validator": "^7.2.1",
     "helmet": "^8.1.0",
     "morgan": "^1.10.1",
@@ -20,7 +20,7 @@
   "description": "A backend API for managing drones and medication deliveries using Node.js, Express, Prisma, and PostgreSQL in a health logistics system.",
   "devDependencies": {
     "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.3",
+    "@types/express": "^4.17.23",
     "@types/express-validator": "^2.20.33",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.0.0",
@@ -28,6 +28,7 @@
     "@types/pg": "^8.15.5",
     "nodemon": "^3.1.10",
     "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   },
   "keywords": [
@@ -45,21 +46,21 @@
   "main": "dist/index.js",
   "name": "medidrone-fleet-api",
   "prisma": {
-    "seed": "ts-node --esm prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
     "build": "tsc",
-    "db:seed": "ts-node --esm prisma/seed.ts",
-    "dev": "nodemon --watch src --ext ts,js --exec \"node --loader ts-node/esm src/index.ts\"",
+    "db:seed": "tsx prisma/seed.ts",
+    "dev": "tsx watch src/index.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:push": "prisma db push",
     "prisma:reset": "prisma migrate reset",
-    "prisma:seed": "ts-node --esm prisma/seed.ts",
+    "prisma:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
     "start": "node dist/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "test:connection": "node --loader ts-node/esm src/config/db.test-connection.ts"
+    "test:connection": "tsx src/config/db.test-connection.ts"
   },
   "type": "module",
   "version": "1.0.0"

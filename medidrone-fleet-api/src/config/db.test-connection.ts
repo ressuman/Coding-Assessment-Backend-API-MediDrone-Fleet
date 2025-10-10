@@ -5,7 +5,7 @@ import prisma from "./prisma.client.js";
 export async function testConnection() {
   try {
     await prisma.$connect();
-    console.log("✅ Successfully connected to Neon database!");
+    console.log("✅ Successfully connected to database!");
 
     console.log("✅ Database connected successfully");
 
