@@ -3,6 +3,7 @@
 import { Router } from "express";
 import { MedicationController } from "../controllers/medication.controller.js";
 import { upload } from "../middlewares/upload.middleware.js";
+import { validateImagePresence } from "../middlewares/validateImage.middleware.js";
 import { validateRequest } from "../middlewares/validateRequest.js";
 import {
   assignMedicationToDroneSchema,
@@ -37,6 +38,7 @@ router.get(
 router.post(
   "/",
   upload.single("image"),
+  validateImagePresence(false),
   validateRequest(registerMedicationSchema),
   MedicationController.registerMedication
 );
@@ -73,6 +75,7 @@ router.get(
 router.put(
   "/:medicationId",
   upload.single("image"),
+  validateImagePresence(false),
   validateRequest(updateMedicationSchema),
   MedicationController.updateMedication
 );

@@ -171,7 +171,14 @@ export class DroneController {
    */
   static readonly getAvailableDrones = asyncHandler(
     async (req: Request, res: Response) => {
-      const query: GetAvailableDronesQuery = req.query as any;
+      // Extract and parse query params with defaults
+      const query: GetAvailableDronesQuery = {
+        minBattery: req.query.minBattery
+          ? parseInt(req.query.minBattery as string, 10)
+          : 25,
+        state: req.query.state as any,
+      };
+
       const drones = await DroneService.getAvailableDrones(query);
       return ApiResponse.success(
         res,
@@ -214,7 +221,16 @@ export class DroneController {
    */
   static readonly listDrones = asyncHandler(
     async (req: Request, res: Response) => {
-      const query: ListDronesQuery = req.query as any;
+      // Extract and parse query params with defaults
+      const query: ListDronesQuery = {
+        state: req.query.state as any,
+        minBattery: req.query.minBattery
+          ? parseInt(req.query.minBattery as string, 10)
+          : undefined,
+        page: req.query.page ? parseInt(req.query.page as string, 10) : 1,
+        limit: req.query.limit ? parseInt(req.query.limit as string, 10) : 20,
+      };
+
       const result = await DroneService.listDrones(query);
       return ApiResponse.success(res, "Drones retrieved successfully", result);
     }

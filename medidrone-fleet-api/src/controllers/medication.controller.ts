@@ -3,7 +3,7 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../middlewares/asyncHandler.js";
 import {
-  ListMedicationsQuery,
+  listMedicationsSchema,
   RegisterMedicationInput,
   UpdateMedicationInput,
 } from "../models/medication.model.js";
@@ -19,14 +19,6 @@ export class MedicationController {
     async (req: Request, res: Response) => {
       const data: RegisterMedicationInput = req.body;
       const imageBuffer = req.file?.buffer;
-
-      // Ensure at least one image source (file upload or URL/base64 in body)
-      if (!imageBuffer && !data.image) {
-        return ApiResponse.badRequest(
-          res,
-          "Image is required — please upload a file or provide a URL/base64 string."
-        );
-      }
 
       const medication = await MedicationService.registerMedication(
         data,
@@ -121,7 +113,10 @@ export class MedicationController {
    */
   static readonly listMedications = asyncHandler(
     async (req: Request, res: Response) => {
-      const query: ListMedicationsQuery = req.query as any;
+      const { query } = listMedicationsSchema.parse({
+        query: req.query,
+      });
+
       const result = await MedicationService.listMedications(query);
       return ApiResponse.success(
         res,

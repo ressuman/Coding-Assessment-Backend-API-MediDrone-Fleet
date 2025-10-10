@@ -32,7 +32,7 @@ export class MedicationService {
         name: data.name,
         weight: data.weight,
         code: data.code,
-        image: data.image,
+        image: imageUrl!,
       },
     });
 
@@ -144,20 +144,6 @@ export class MedicationService {
   static async listMedications(query: ListMedicationsQuery) {
     const { available, code, name, page = 1, limit = 10 } = query;
     const skip = (page - 1) * limit;
-
-    // const where: Prisma.MedicationWhereInput = {
-    //   deletedAt: null,
-    //   ...(available !== undefined && {
-    //     droneId: available ? null : { not: null },
-    //   }),
-    //   ...(code && { code }),
-    //   ...(name && {
-    //     name: {
-    //       contains: name,
-    //       mode: "insensitive",
-    //     },
-    //   }),
-    // };
 
     const where: Prisma.MedicationWhereInput = {
       deletedAt: null,

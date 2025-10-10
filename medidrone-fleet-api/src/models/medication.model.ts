@@ -47,6 +47,9 @@ export const registerMedicationSchema = z.object({
       .min(1, "Image is required")
       .refine(
         (val) => {
+          // Allow placeholder from middleware
+          if (val === "file_uploaded") return true;
+
           // Check if it's a valid URL or base64 string
           const isUrl = /^https?:\/\/.+/.test(val);
           const isBase64 = /^data:image\/(png|jpg|jpeg|gif|webp);base64,/.test(
@@ -95,6 +98,9 @@ export const updateMedicationSchema = z.object({
       .string()
       .refine(
         (val) => {
+          // Allow placeholder from middleware
+          if (val === "file_uploaded") return true;
+
           const isUrl = /^https?:\/\/.+/.test(val);
           const isBase64 = /^data:image\/(png|jpg|jpeg|gif|webp);base64,/.test(
             val
@@ -150,7 +156,7 @@ export const listMedicationsSchema = z.object({
     available: z
       .string()
       .optional()
-      .transform((val) => val === "true"),
+      .transform((val) => (val ? val === "true" : undefined)),
     // Search by code (exact match)
     code: z.string().max(100).optional(),
     // Search by name (partial match - use LIKE in query)
