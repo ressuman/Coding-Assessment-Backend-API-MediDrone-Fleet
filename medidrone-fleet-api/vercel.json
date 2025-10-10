@@ -1,18 +1,13 @@
 {
-  "build": {
-    "env": {
-      "NODE_ENV": "production"
-    }
-  },
   "builds": [
     {
-      "src": "dist/index.js",
+      "src": "package.json",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
-      "dest": "/dist/index.js",
+      "dest": "/api/index.js",
       "src": "/(.*)"
     }
   ],

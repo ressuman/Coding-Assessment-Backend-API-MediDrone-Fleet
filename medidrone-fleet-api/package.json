@@ -31,6 +31,9 @@
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "keywords": [
     "express",
     "typescript",
@@ -49,7 +52,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
-    "build": "npm run prisma:generate && tsc && npm run prisma:migrate:deploy",
+    "build": "npm run prisma:generate && tsc",
     "dev": "tsx watch src/index.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
@@ -61,7 +64,7 @@
     "start": "node dist/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "test:connection": "tsx src/config/db.test-connection.ts",
-    "vercel-build": "npm run build"
+    "vercel-build": "npm run build && npm run prisma:migrate:deploy"
   },
   "type": "module",
   "version": "1.0.0"
