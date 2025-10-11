@@ -1,4 +1,4 @@
-// config/swagger.ts
+// src/config/swagger.ts
 
 import { ENV } from "./env.js";
 
