@@ -22,11 +22,17 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.23",
     "@types/express-validator": "^2.20.33",
+    "@types/jest": "^30.0.0",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.0.0",
     "@types/node": "^24.7.0",
     "@types/pg": "^8.15.5",
+    "@types/supertest": "^6.0.3",
+    "cross-env": "^10.1.0",
+    "jest": "^30.2.0",
     "nodemon": "^3.1.10",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.5",
     "ts-node": "^10.9.2",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
@@ -59,8 +65,12 @@
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
     "start": "node dist/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "test:connection": "tsx src/config/db.test-connection.ts"
+    "test": "cross-env NODE_ENV=test jest --runInBand --forceExit",
+    "test:connection": "tsx src/config/db.test-connection.ts",
+    "test:coverage": "cross-env NODE_ENV=test jest --coverage --runInBand --forceExit",
+    "test:drone": "cross-env NODE_ENV=test jest src/tests/drone.test.ts --runInBand --forceExit",
+    "test:medication": "cross-env NODE_ENV=test jest src/tests/medication.test.ts --runInBand --forceExit",
+    "test:watch": "cross-env NODE_ENV=test jest --watch --runInBand --forceExit"
   },
   "type": "module",
   "version": "1.0.0"
