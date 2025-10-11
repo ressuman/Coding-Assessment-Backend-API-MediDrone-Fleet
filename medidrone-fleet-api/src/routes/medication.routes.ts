@@ -276,7 +276,7 @@ router.post(
  *       - Excludes soft-deleted medications
  *
  *       **Code Format:**
- *       - Must match: `^[A-Z0-9_]+$`
+ *       - Must match: `It must be made up entirely of capital letters, numbers, and underscores, with no spaces or special characters`
  *       - Example: `ASP_500_MG`, `PARA_1000`, `IBU_200_MG`
  *
  *       **Note:** Must be placed before `/:medicationId` route to avoid conflicts
